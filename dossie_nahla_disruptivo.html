@@ -1178,7 +1178,7 @@ html:not(.intro) #capa.on .sketch .gd{opacity:.22}
 
   // 6-minute route (apresentacao_6min.html or ?6min): the oral presentation walks only these slides.
   // Every other slide stays in the file for questions: open it by number (#15) and → returns to the route.
-  const ROUTE_6MIN = ['capa', 'oport', 'swot', 'marca', 'modelo', 'bmc', 'conteudo', 'whats', 'funil', 'plano', 'final', 'obrigado'];
+  const ROUTE_6MIN = ['capa', 'oport', 'swot', 'marca', 'modelo', 'bmc', 'conteudo', 'funil', 'whats', 'plano', 'final', 'obrigado'];
   const routed = q.has('6min') || root.dataset.route === '6min';
   if (routed) root.dataset.route = '6min';               // 6-minute-only content (data-route styles) also with ?6min
   const route = routed ? ROUTE_6MIN.map(id => slides.findIndex(s => s.id === id)) : slides.map((_, i) => i);
