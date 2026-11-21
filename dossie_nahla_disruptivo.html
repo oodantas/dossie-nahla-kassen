@@ -512,10 +512,31 @@ p,li{font-size:24px} .sm{font-size:22px} .xs{font-size:20px}
 .slide:not(.on){pointer-events:none}
 html,body{overscroll-behavior:none}
 .stage{touch-action:pan-y pinch-zoom}
-/* opening: a dark screen, then the cover fades in */
+/* opening: a dark slide that waits for the presenter; on → the arch's construction lines draw themselves
+   and the cover fades in over them. Scene ported from the 2D opening of poc/poc_nahla.html (commit e453c10):
+   lines 1.1 s in-out with 60 ms between them, the drawing settles from 90 % to full size in 2.6 s, the cover arrives at 2 s */
 .intro .slide.on{opacity:0}
 .intro .slide.on .rv{opacity:0;transform:translateY(20px)}
 #capa{transition-duration:1.2s,1.2s,0s}
+.chrome,.ctl{transition:opacity .8s var(--ease)}
+.intro .chrome,.intro .ctl{opacity:0;pointer-events:none}
+.cue{position:absolute;left:120px;bottom:48px;z-index:6;font-family:var(--label);font-size:14px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--taupe);opacity:0;pointer-events:none;transition:opacity .4s}
+.intro .cue{opacity:1;transition:opacity 1.2s ease 1.5s}
+#capa .sketch{position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none;overflow:visible;
+  transform:scale(.9);transform-origin:1490px 398px;transition:transform 2.6s var(--ease-io)}
+#capa .sketch *{fill:none;stroke:var(--rose);stroke-width:1.5;vector-effect:non-scaling-stroke}
+#capa .sketch .main{stroke-width:2}
+#capa .sketch .gd{opacity:.4;transition:opacity 1.2s ease 2.2s}
+#capa .sketch [pathLength]{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.1s var(--ease-io) calc(var(--n,0) * 60ms)}
+html:not(.intro) #capa.on .sketch{transform:none}
+html:not(.intro) #capa.on .sketch [pathLength]{stroke-dashoffset:0}
+html:not(.intro) #capa.on .sketch .gd{opacity:.22}
+.opening #capa .rv{transition-delay:calc(var(--i,0) * 70ms + 2000ms)}
+.opening #capa .arch .ph{transition-delay:2000ms}
+.still #capa .sketch,.still #capa .sketch *{transition:none!important}
+.still #capa .sketch{transform:none}
+.still #capa .sketch [pathLength]{stroke-dashoffset:0}
 .still #modelo *,.still .m10 i{transition:none!important}
 
 /* ══ Diagnóstico: faixa de autoridade (etapa 1) separada dos objetivos (etapa 2) ══ */
@@ -556,6 +577,8 @@ html,body{overscroll-behavior:none}
 /* ── Reduced motion: keep every reveal, drop the travel ─────────────── */
 @media (prefers-reduced-motion:reduce){
   .slide,.slide.past,.rv,[data-step],[data-step].hid,.arch .ph,.dv .num,.dv .gl,.road .ln{transform:none!important;clip-path:none!important;transition:opacity .25s linear!important}
+  #capa .sketch{transform:none!important;transition:none!important}
+  #capa .sketch [pathLength]{stroke-dashoffset:0!important;transition:none!important}
 }
 
 /* ── Print / PDF: every slide static, every step shown ─────────────── */
@@ -568,7 +591,10 @@ html,body{overscroll-behavior:none}
   .rv,[data-step],[data-step].hid,.arch .ph{opacity:1!important;transform:none!important;transition:none!important}
   .dv .num{clip-path:none!important}.dv .gl,.road .ln,.cyc .ln,.bimg i{transform:none!important}
   #modelo .curve{stroke-dashoffset:0!important;opacity:1!important}
-  .chrome,.ctl{display:none!important}
+  #capa .sketch{transform:none!important;transition:none!important}
+  #capa .sketch [pathLength]{stroke-dashoffset:0!important;transition:none!important}
+  #capa .sketch .gd{opacity:.22!important}
+  .chrome,.ctl,.cue{display:none!important}
   .glass{backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 </style>
@@ -588,9 +614,23 @@ html,body{overscroll-behavior:none}
 </svg>
 
 <main class="stage" id="stage">
+<p class="cue">Pressione → para iniciar</p>
 
 <!-- ═════════ CAPA ═════════ -->
 <section class="slide" id="capa" data-title="Capa">
+  <!-- construction lines of the arch (from the PoC opening), redrawn on the cover's photo arch: x 1200–1780, centre 1490 × 398, r 290 -->
+  <svg class="sketch" viewBox="0 0 1920 1080" aria-hidden="true">
+    <path class="main" pathLength="1" style="--n:0" d="M1200 1080 V398 A290 290 0 0 1 1780 398 V1080"/>
+    <line class="gd" pathLength="1" style="--n:1" x1="1490" y1="68" x2="1490" y2="1080"/>
+    <line class="gd" pathLength="1" style="--n:2" x1="1113" y1="398" x2="1867" y2="398"/>
+    <circle class="gd" pathLength="1" style="--n:3" cx="1490" cy="398" r="290"/>
+    <path class="gd" pathLength="1" style="--n:4" d="M1106.4 258.4 A408 408 0 0 1 1873.6 258.4"/>
+    <line class="gd" pathLength="1" style="--n:5" x1="1200" y1="385" x2="1200" y2="411"/>
+    <line class="gd" pathLength="1" style="--n:6" x1="1345" y1="385" x2="1345" y2="411"/>
+    <line class="gd" pathLength="1" style="--n:7" x1="1635" y1="385" x2="1635" y2="411"/>
+    <line class="gd" pathLength="1" style="--n:8" x1="1780" y1="385" x2="1780" y2="411"/>
+    <circle class="gd" pathLength="1" style="--n:9" cx="1490" cy="398" r="4"/>
+  </svg>
   <div style="display:flex;height:100%;align-items:stretch">
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:20px">
       <p class="cap rv">Projeto de Consultoria Estratégica · PIG VI</p>
@@ -1165,6 +1205,7 @@ html,body{overscroll-behavior:none}
   };
 
   let cur = -1, step = 0;
+  let waiting = false;                                 // the dark opening slide, before the presenter's first advance
   function applySteps(s, n) {
     s.dataset.at = n;                                  // slides with a state change (Modelo, feed) style themselves from this
     s.querySelectorAll('[data-step]').forEach(el => {
@@ -1189,6 +1230,7 @@ html,body{overscroll-behavior:none}
   }
   function goTo(n, st = 0) {
     if (n < 0) return;
+    if (waiting && n !== 0) { waiting = false; root.classList.remove('intro'); }   // jumping straight to another slide skips the opening
     n = Math.min(slides.length - 1, n);
     const changed = n !== cur; cur = n; step = showAll ? maxStep[n] : Math.min(st, maxStep[n]);
     render(changed);
@@ -1196,8 +1238,8 @@ html,body{overscroll-behavior:none}
   // the next / previous slide on the route (from a support slide: the nearest route slide)
   const after = () => pos(cur) >= 0 ? route[pos(cur) + 1] : route.find(i => i > cur);
   const before = () => pos(cur) >= 0 ? route[pos(cur) - 1] : [...route].reverse().find(i => i < cur);
-  function next() { if (step < maxStep[cur]) { step++; render(false); } else if (after() !== undefined) goTo(after(), 0); }
-  function prev() { if (step > 0) { step--; render(false); } else if (before() !== undefined) goTo(before(), maxStep[before()]); }
+  function next() { if (waiting) { startOpening(); return; } if (step < maxStep[cur]) { step++; render(false); } else if (after() !== undefined) goTo(after(), 0); }
+  function prev() { if (waiting) return; if (step > 0) { step--; render(false); } else if (before() !== undefined) goTo(before(), maxStep[before()]); }
   const byId = id => slides.findIndex(s => s.id === id);
 
   function toggleFull() {
@@ -1235,17 +1277,24 @@ html,body{overscroll-behavior:none}
   addEventListener('hashchange', () => { const n = (parseInt(location.hash.slice(1)) || 1) - 1; if (n !== cur) goTo(n); });
 
   // read-only hook for automated checks
-  window.__deck = { state: () => ({ slide: cur + 1, step, max: maxStep[cur], total: slides.length, id: slides[cur].id, route: routed ? pos(cur) + 1 : null, routeLength: route.length, intro: root.classList.contains('intro') }) };
+  window.__deck = { state: () => ({ slide: cur + 1, step, max: maxStep[cur], total: slides.length, id: slides[cur].id, route: routed ? pos(cur) + 1 : null, routeLength: route.length, intro: root.classList.contains('intro'), waiting }) };
   // printing / PDF: every slide complete, including the final state of Modelo and of the feed
   addEventListener('beforeprint', () => slides.forEach((s, i) => applySteps(s, maxStep[i])));
   addEventListener('afterprint', () => render(false));
   goTo((parseInt(location.hash.slice(1)) || 1) - 1);
 
-  // opening: a dark screen, a short pause, then the cover fades in (only when the deck starts at the cover)
-  const quiet = still || cur !== 0 || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const reveal = () => root.classList.remove('intro');
-  if (quiet) reveal();
-  else document.fonts.ready.then(() => setTimeout(() => requestAnimationFrame(reveal), 700));
+  // opening: a dark slide that waits for the presenter (only when the deck starts at the cover).
+  // The first advance (→, Space, click, swipe) draws the arch and brings the cover in; it does not count as a step.
+  // With reduced motion the dark slide still waits, and the cover simply fades in with the drawing already complete.
+  function startOpening() {
+    if (!waiting) return;
+    waiting = false;
+    root.classList.add('opening');                     // longer delays for the cover's entrance, only during the opening
+    root.classList.remove('intro');
+    setTimeout(() => root.classList.remove('opening'), 4000);
+  }
+  if (still || cur !== 0) root.classList.remove('intro');
+  else waiting = true;
 })();
 </script>
 </body>
